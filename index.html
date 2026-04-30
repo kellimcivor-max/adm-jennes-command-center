@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Good Morning, Jennes — ADM Command Center</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f5f5f7;color:#1d1d1f;line-height:1.5}
+.shell{max-width:1180px;margin:0 auto;padding:32px 24px 64px}
+.greeting{padding:40px 0 32px}
+.greeting .hello{font-size:36px;font-weight:700;letter-spacing:-.025em;line-height:1.15}
+.greeting .date{font-size:15px;color:#86868b;margin-top:4px;font-weight:400}
+.greeting .powered{display:inline-flex;align-items:center;gap:6px;background:#1d1d1f;color:#fff;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:4px 14px;border-radius:20px;margin-top:14px}
+.greeting .powered .dot{width:6px;height:6px;border-radius:50%;background:#34c759;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.kpi-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:32px}
+.kpi-card{background:#fff;border-radius:14px;padding:20px 22px;box-shadow:0 1px 3px rgba(0,0,0,0.08),0 8px 24px rgba(0,0,0,0.06);transition:transform .2s ease,box-shadow .2s ease}
+.kpi-card:hover{transform:translateY(-2px);box-shadow:0 2px 8px rgba(0,0,0,0.1),0 16px 36px rgba(0,0,0,0.08)}
+.kpi-card .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:#86868b;font-weight:600}
+.kpi-card .val{font-size:26px;font-weight:700;margin-top:3px;letter-spacing:-.02em}
+.kpi-card .delta{font-size:12px;margin-top:2px;font-weight:500}
+.up{color:#34c759}.down{color:#d32f2f}.flat{color:#86868b}
+.section{margin-top:32px}
+.section-hdr{font-size:20px;font-weight:700;margin-bottom:16px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.card{background:#fff;border-radius:14px;padding:26px;box-shadow:0 1px 3px rgba(0,0,0,0.08),0 8px 24px rgba(0,0,0,0.06);margin-bottom:18px}
+.card h3{font-size:16px;font-weight:700;margin-bottom:12px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.status-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f0f0f2}
+.status-row:last-child{border-bottom:none}
+.status-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.status-dot.green{background:#34c759}.status-dot.amber{background:#ff9f0a}.status-dot.red{background:#ff3b30}.status-dot.blue{background:#004B87}
+.status-label{font-size:14px;font-weight:500;flex:1}
+.status-meta{font-size:12px;color:#86868b;text-align:right}
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:3px 10px;border-radius:20px;letter-spacing:.04em}
+.tag-green{background:#e8f5e9;color:#2e7d32}.tag-amber{background:#fff3e0;color:#e65100}.tag-red{background:#fde8e8;color:#d32f2f}.tag-blue{background:#e3f2fd;color:#1565c0}.tag-gray{background:#f0f0f2;color:#6e6e73}
+.ask-bar{background:#fff;border-radius:14px;padding:20px 26px;box-shadow:0 1px 3px rgba(0,0,0,0.08),0 8px 24px rgba(0,0,0,0.06);display:flex;align-items:center;gap:14px;margin-bottom:32px;cursor:pointer;transition:box-shadow .2s ease}
+.ask-bar:hover{box-shadow:0 2px 10px rgba(0,0,0,0.1),0 18px 40px rgba(0,0,0,0.08)}
+.ask-icon{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#004B87,#0072CE);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;flex-shrink:0}
+.ask-text{flex:1}
+.ask-text .prompt{font-size:15px;color:#86868b;font-weight:400}
+.ask-text .hint{font-size:12px;color:#d2d2d7;margin-top:2px}
+.chart-box-sm{height:240px;width:100%}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;padding:10px 12px;border-bottom:2px solid #e8e8ed;color:#1d1d1f;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+td{padding:10px 12px;border-bottom:1px solid #f0f0f2;color:#333}
+tr:hover td{background:#fafafa}
+.agenda-item{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid #f0f0f2}
+.agenda-item:last-child{border-bottom:none}
+.agenda-time{font-size:13px;font-weight:600;color:#004B87;white-space:nowrap;min-width:70px;padding-top:1px}
+.agenda-detail .agenda-title{font-size:14px;font-weight:600;color:#1d1d1f}
+.agenda-detail .agenda-meta{font-size:12px;color:#86868b;margin-top:2px}
+.insight{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f0f0f2}
+.insight:last-child{border-bottom:none}
+.insight .ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.insight .txt{font-size:13px;color:#333;line-height:1.5}
+.insight .txt strong{color:#1d1d1f}
+.prog-wrap{margin-top:8px}
+.prog-label{display:flex;justify-content:space-between;font-size:12px;color:#6e6e73;margin-bottom:4px}
+.prog-bar{height:6px;border-radius:3px;background:#f0f0f2;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.region-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.region-card{background:#fafafa;border-radius:10px;padding:14px 16px;text-align:center;transition:background .2s ease}
+.region-card:hover{background:#f0f0f2}
+.region-card .r-name{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#86868b;font-weight:600}
+.region-card .r-val{font-size:22px;font-weight:700;margin-top:4px;letter-spacing:-.02em}
+.region-card .r-sub{font-size:11px;color:#6e6e73;margin-top:2px}
+.footer-note{text-align:center;font-size:11px;color:#86868b;margin-top:40px;padding-top:18px;border-top:1px solid #e8e8ed}
+@media screen and (max-width:900px){.kpi-strip{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}.region-grid{grid-template-columns:repeat(2,1fr)}}
+@media screen and (max-width:600px){.kpi-strip{grid-template-columns:1fr}.greeting .hello{font-size:26px}}
+@media print{
+  @page{margin:0;size:8.5in 999in}
+  body{margin:0;padding:.4in .6in;background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .shell{max-width:100%!important;width:100%!important}
+  .ask-bar{display:none!important}
+  [class*="card"]{padding:18px!important;box-shadow:none!important;border:1px solid rgba(0,0,0,.08)}
+  [class*="grid"],[class*="row"]{gap:10px!important;margin-bottom:20px!important}
+  [class*="chart"]{height:240px!important}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  button,[role="button"]{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="greeting">
+    <div class="hello">Good morning, Jennes.</div>
+    <div class="date">Thursday, April 30 2026 · Cincinnati, OH · 63°F cloudy — ADM global technology operations nominal across 50+ countries</div>
+    <div class="powered"><span class="dot"></span> Powered by Glean Work AI</div>
+  </div>
+
+  <div class="ask-bar">
+    <div class="ask-icon">✦</div>
+    <div class="ask-text">
+      <div class="prompt">Ask me anything across ADM's global technology operations…</div>
+      <div class="hint">"What's the current P1 incident backlog and MTTR trend this week?" · "Show me TCS SLA compliance for Q2 by service tower" · "Which runbooks are missing for the S/4HANA Nutrition infrastructure go-live?"</div>
+    </div>
+  </div>
+
+  <div class="kpi-strip">
+    <div class="kpi-card"><div class="lbl">Global Infrastructure Uptime (MTD)</div><div class="val" style="color:#34c759">99.94%</div><div class="delta flat">— vs 99.95% SLA · 3 minor incidents resolved</div></div>
+    <div class="kpi-card"><div class="lbl">TCS Vendor SLA Compliance (Q2)</div><div class="val" style="color:#004B87">97.2%</div><div class="delta up">↑ 1.4pts vs Q1 · 3 consecutive months improving</div></div>
+    <div class="kpi-card"><div class="lbl">Open Incident Backlog</div><div class="val">142</div><div class="delta up">↓ 18% vs last month · 6 P1s resolved this week</div></div>
+    <div class="kpi-card"><div class="lbl">Azure Cloud Cost (QTD)</div><div class="val" style="color:#34c759">$41M</div><div class="delta up">↓ $4.2M vs Q1 · Reserved instance optimization live</div></div>
+    <div class="kpi-card"><div class="lbl">IT Cost per Employee (FY26)</div><div class="val" style="color:#34c759">$3,840</div><div class="delta up">↓ 6% vs FY25 · TCS outsource model driving savings</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>⚙️ Global Technology Operations — Live Status</h3>
+      <div class="status-row"><div class="status-dot green"></div><div class="status-label">Azure Cloud Platform — Global Prod Environments</div><div class="status-meta">99.94% uptime MTD · 91 data pipelines stable</div></div>
+      <div class="status-row"><div class="status-dot green"></div><div class="status-label">TCS Global Outsourcing — Service Desk & Ops</div><div class="status-meta">97.2% SLA · 38K employees supported · 4 towers</div></div>
+      <div class="status-row"><div class="status-dot amber"></div><div class="status-label">S/4HANA Nutrition — Infrastructure Readiness</div><div class="status-meta">Network bandwidth gap flagged · Cincinnati DC review needed</div></div>
+      <div class="status-row"><div class="status-dot green"></div><div class="status-label">Global Helpdesk & Incident Management</div><div class="status-meta">MTTR: 2.8 hrs (P1) · 142 open · Backlog trending down</div></div>
+      <div class="status-row"><div class="status-dot green"></div><div class="status-label">Cybersecurity Operations (SOC)</div><div class="status-meta">0 critical events MTD · AI guardrails active · Clean</div></div>
+      <div class="status-row"><div class="status-dot amber"></div><div class="status-label">IT Knowledge Repositories (Runbooks / SOPs)</div><div class="status-meta">Fragmented across SharePoint/Confluence/email · Search gap</div></div>
+      <div class="status-row"><div class="status-dot green"></div><div class="status-label">Edge AI Plant Connectivity (6 Facilities)</div><div class="status-meta">Network uptime 99.8% · IoT telemetry feeds stable</div></div>
+      <div class="status-row"><div class="status-dot amber"></div><div class="status-label">Global WAN / Connectivity (50+ Countries)</div><div class="status-meta">2 APAC sites degraded · Vendor ticket escalated</div></div>
+    </div>
+    <div class="card">
+      <h3>📅 Your Day — April 30</h3>
+      <div class="agenda-item"><div class="agenda-time">7:30a</div><div class="agenda-detail"><div class="agenda-title">TCS Global Operations Review — Weekly SLA Scorecard</div><div class="agenda-meta">TCS delivery leads · 4 service towers · Cincinnati + India dial-in</div></div></div>
+      <div class="agenda-item"><div class="agenda-time">9:00a</div><div class="agenda-detail"><div class="agenda-title">S/4HANA Nutrition — Infrastructure Readiness Gate</div><div class="agenda-meta">Kristy Folkwein (CIO) · Network capacity review · Q3 go-live risk</div></div></div>
+      <div class="agenda-item"><div class="agenda-time">10:30a</div><div class="agenda-detail"><div class="agenda-title">Azure Cost Optimization — Q2 Review & H2 Roadmap</div><div class="agenda-meta">Cloud FinOps team · Reserved instance strategy · $12M target</div></div></div>
+      <div class="agenda-item"><div class="agenda-time">1:00p</div><div class="agenda-detail"><div class="agenda-title">Glean AI Platform — TechOps Knowledge Search Demo</div><div class="agenda-meta">Kelli McIvor (Glean) · TechOps + TCS leads · Teams</div></div></div>
+      <div class="agenda-item"><div class="agenda-time">2:30p</div><div class="agenda-detail"><div class="agenda-title">Cybersecurity Operations Brief — CISO Alignment</div><div class="agenda-meta">AI guardrail review · Threat landscape Q2 update · Confidential</div></div></div>
+      <div class="agenda-item"><div class="agenda-time">4:00p</div><div class="agenda-detail"><div class="agenda-title">Global TechOps All-Hands — Q2 Priorities</div><div class="agenda-meta">TechOps org + TCS · Runbook digitization + APAC WAN update</div></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-hdr">📊 Technology Operations Performance</div>
+    <div class="grid-2">
+      <div class="card"><h3>Incident Volume by Category — Last 12 Weeks</h3><div id="latencyChart" class="chart-box-sm"></div></div>
+      <div class="card"><h3>IT Cost by Function — FY26 Budget Distribution ($M)</h3><div id="bandwidthChart" class="chart-box-sm"></div></div>
+    </div>
+    <div class="card">
+      <h3>Global Technology Operations — Regional Coverage</h3>
+      <div class="region-grid">
+        <div class="region-card"><div class="r-name">Americas</div><div class="r-val" style="color:#004B87">99.96%</div><div class="r-sub">Uptime MTD · Chicago + Cincinnati DCs</div></div>
+        <div class="region-card"><div class="r-name">EMEA</div><div class="r-val" style="color:#34c759">99.93%</div><div class="r-sub">Hamburg + Rolle hubs · S/4HANA live</div></div>
+        <div class="region-card"><div class="r-name">APAC</div><div class="r-val" style="color:#ff9f0a">99.71%</div><div class="r-sub">2 sites degraded · WAN ticket open</div></div>
+        <div class="region-card"><div class="r-name">TCS Coverage</div><div class="r-val" style="color:#34c759">38K</div><div class="r-sub">Employees supported globally · 4 towers</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card"><h3>🧭 IT Operations Maturity — ADM TechOps Posture</h3><div id="securityRadar" class="chart-box-sm"></div></div>
+    <div class="card"><h3>🖥️ Platform & System Uptime — Last 9 Months</h3><div id="revenueChart" class="chart-box-sm"></div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card"><h3>⚠️ Incident & Risk Signals — Last 30 Days</h3><div id="threatChart" class="chart-box-sm"></div></div>
+    <div class="card">
+      <h3>🤖 TechOps Program & Automation Pipeline</h3>
+      <table>
+        <thead><tr><th>Initiative</th><th>Owner</th><th>Phase</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>S/4HANA Nutrition — Infra Readiness</td><td>Jennes Zhang</td><td>Prep</td><td><span class="tag tag-amber">At Risk</span></td></tr>
+          <tr><td>Azure Reserved Instance Optimization</td><td>Cloud FinOps</td><td>Active</td><td><span class="tag tag-green">On Track</span></td></tr>
+          <tr><td>Glean AI Runbook & Knowledge Search</td><td>TechOps</td><td>Evaluation</td><td><span class="tag tag-blue">Active</span></td></tr>
+          <tr><td>TCS Automation — Level 1 Ticket Deflection</td><td>TCS / TechOps</td><td>Pilot</td><td><span class="tag tag-green">On Track</span></td></tr>
+          <tr><td>APAC WAN Upgrade (2 sites)</td><td>Network Ops</td><td>Remediation</td><td><span class="tag tag-amber">Review</span></td></tr>
+          <tr><td>Runbook Digitization Program (Mfg Plants)</td><td>Plant IT Ops</td><td>Scale-up</td><td><span class="tag tag-amber">Behind</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>🏁 TechOps Program Tracker — FY26 Priorities</h3>
+      <div style="display:flex;gap:24px;margin-bottom:16px">
+        <div style="text-align:center;flex:1"><div style="font-size:28px;font-weight:700;color:#004B87">$164M</div><div style="font-size:11px;color:#86868b;margin-top:2px">TechOps Budget FY26</div></div>
+        <div style="text-align:center;flex:1"><div style="font-size:28px;font-weight:700;color:#34c759">99.94%</div><div style="font-size:11px;color:#86868b;margin-top:2px">Global Platform Uptime</div></div>
+        <div style="text-align:center;flex:1"><div style="font-size:28px;font-weight:700;color:#ff9f0a">50+</div><div style="font-size:11px;color:#86868b;margin-top:2px">Countries Supported</div></div>
+      </div>
+      <div class="prog-wrap"><div class="prog-label"><span>S/4HANA Nutrition Infrastructure Readiness</span><span>72%</span></div><div class="prog-bar"><div class="prog-fill" style="width:72%;background:#ff9f0a"></div></div></div>
+      <div class="prog-wrap" style="margin-top:10px"><div class="prog-label"><span>Azure Cloud Cost Optimization (H1 Target)</span><span>68%</span></div><div class="prog-bar"><div class="prog-fill" style="width:68%;background:#34c759"></div></div></div>
+      <div class="prog-wrap" style="margin-top:10px"><div class="prog-label"><span>TCS Automation — Level 1 Deflection (40% target)</span><span>54%</span></div><div class="prog-bar"><div class="prog-fill" style="width:54%;background:#004B87"></div></div></div>
+      <div class="prog-wrap" style="margin-top:10px"><div class="prog-label"><span>Runbook Digitization — Plant Ops Coverage</span><span>38%</span></div><div class="prog-bar"><div class="prog-fill" style="width:38%;background:#d2d2d7"></div></div></div>
+    </div>
+    <div class="card"><h3>💡 TCS Automation — Level 1 Ticket Deflection Ramp</h3><div id="deflectionChart" class="chart-box-sm"></div></div>
+  </div>
+
+  <!-- ROW 5b: Cost Management -->
+  <div class="section">
+    <div class="section-hdr">💰 IT Cost Management — FY26 Detailed View</div>
+    <div class="grid-2">
+      <div class="card"><h3>Azure Cloud Cost by Service Category — Quarterly Trend ($M)</h3><div id="cloudCostChart" class="chart-box-sm"></div></div>
+      <div class="card"><h3>IT Budget vs. Actual — FY26 by Quarter ($M)</h3><div id="budgetActualChart" class="chart-box-sm"></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-hdr">✦ AI-Surfaced Insights — Things You Should Know</div>
+    <div class="card">
+      <div class="insight"><div class="ico" style="background:#fff3e0">🟡</div><div class="txt"><strong>S/4HANA Nutrition infrastructure readiness at risk — network bandwidth gap flagged</strong> — The Cincinnati data center's projected bandwidth for Nutrition go-live is 18% below the SAP-recommended threshold for the data migration window. If unresolved, a Q3 go-live delay becomes likely. <em>Your 9:00a gate review with Kristy Folkwein is the critical escalation moment — come with the capacity upgrade authorization request and a fallback phased migration option.</em></div></div>
+      <div class="insight"><div class="ico" style="background:#e8f5e9">🟢</div><div class="txt"><strong>TCS SLA compliance at 97.2% — best performance in 6 quarters</strong> — Three consecutive months of improvement across all four service towers. L1 automation pilot is deflecting 54% of routine tickets, freeing TCS engineers for higher-value work. The trajectory puts Q3 at 98%+ if momentum holds. <em>Use today's 7:30a review to push TCS on the APAC WAN incidents — that's the one soft spot preventing a clean quarter.</em></div></div>
+      <div class="insight"><div class="ico" style="background:#e3f2fd">💡</div><div class="txt"><strong>Glean AI platform demo today at 1:00p — IT runbook fragmentation is the anchor use case</strong> — Your TechOps and TCS engineers reportedly spend 5+ hours per week hunting for past incident resolutions, runbooks, and SOPs scattered across SharePoint, Confluence, and email threads. When a P1 hits at 2am, your on-call engineer is searching instead of resolving. Glean's AI search surfaces the right runbook, past incident history, and vendor contacts in seconds — across every system, fully permission-aware. <em>This directly maps to your MTTR reduction goal and the TCS automation roadmap.</em></div></div>
+      <div class="insight"><div class="ico" style="background:#e8f5e9">✅</div><div class="txt"><strong>Azure cost optimization delivering — $4.2M saved vs Q1, $12M H1 target within reach</strong> — Reserved instance rationalization and right-sizing of dev/test environments have been the top contributors. The FinOps team has identified an additional $3.1M in savings from idle storage volumes not yet actioned. Approving the storage cleanup sprint today could close the H1 gap before the Q2 review with the CFO office.</div></div>
+      <div class="insight"><div class="ico" style="background:#fde8e8">🔴</div><div class="txt"><strong>Runbook knowledge fragmentation is a compounding ops risk — especially with TCS transitions</strong> — Institutional knowledge built across years of ADM plant operations is not systematically captured. When TCS rotates engineers or ADM ops staff retire, critical resolution patterns are lost. The runbook digitization program is only at 38% plant coverage — and the 12 plants without digital runbooks account for 61% of repeat P2/P3 incidents. <em>Today's Glean demo is the fastest path to closing this gap before it becomes a P1 risk.</em></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-hdr">👥 Leadership & Team Signals</div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Person</th><th>Role</th><th>Top Item Today</th><th>Needs You</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Kristy Folkwein</strong></td><td>Chief Information Officer, ADM</td><td>S/4HANA Nutrition go-live gate · AI board story prep</td><td><span class="tag tag-red">Due Today</span></td></tr>
+          <tr><td><strong>Jason Reynolds</strong></td><td>VP, Digital & Analytics</td><td>Data pipeline reliability for gen AI flavor platform</td><td><span class="tag tag-blue">Collaborate</span></td></tr>
+          <tr><td><strong>Terry Grooms</strong></td><td>Global Technology Director</td><td>APAC WAN escalation — vendor SLA breach pending</td><td><span class="tag tag-amber">Action</span></td></tr>
+          <tr><td><strong>TCS Delivery Lead</strong></td><td>TCS Global Account — ADM</td><td>Q2 SLA scorecard + L1 automation pilot expansion ask</td><td><span class="tag tag-blue">Review</span></td></tr>
+          <tr><td><strong>Jordan Pollock</strong></td><td>Director, Global Technology</td><td>Runbook digitization backlog — 7 plants still unassigned</td><td><span class="tag tag-amber">Unblock</span></td></tr>
+          <tr><td><strong>CFO Office</strong></td><td>Finance & Cost Savings PMO</td><td>Cloud FinOps Q2 savings attestation — data needed today</td><td><span class="tag tag-red">Due Today</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    This is a vision of what your morning could look like — every incident signal, every vendor SLA flag, every runbook gap surfaced automatically by Glean's Work AI platform. No more hunting across SharePoint, Confluence, and email threads at 2am during a P1. No more duplicate resolution effort across TCS towers. Just ask. · Illustrative dashboard · ADM Technology Operations · April 2026
+  </div>
+</div>
+
+<script>
+var latChart = echarts.init(document.getElementById('latencyChart'),null,{renderer:'svg'});
+latChart.setOption({tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},legend:{bottom:0,textStyle:{fontSize:10,color:'#86868b'},itemWidth:12,itemHeight:8},grid:{left:40,right:16,top:16,bottom:40},xAxis:{type:'category',data:['W1 Feb','W2 Feb','W3 Feb','W4 Feb','W1 Mar','W2 Mar','W3 Mar','W4 Mar','W1 Apr','W2 Apr','W3 Apr','W4 Apr'],axisLabel:{fontSize:9,color:'#86868b'},axisLine:{lineStyle:{color:'#e8e8ed'}}},yAxis:{type:'value',axisLabel:{fontSize:10,color:'#86868b'},splitLine:{lineStyle:{color:'#f0f0f2'}},axisLine:{show:false}},series:[{name:'Infrastructure',type:'bar',stack:'inc',barWidth:18,data:[12,14,11,13,12,10,11,9,10,9,9,8],itemStyle:{color:'#004B87'}},{name:'Application',type:'bar',stack:'inc',barWidth:18,data:[8,9,10,8,9,8,7,8,7,8,7,6],itemStyle:{color:'#0072CE'}},{name:'Network / Connectivity',type:'bar',stack:'inc',barWidth:18,data:[4,3,5,4,3,4,3,4,5,4,5,6],itemStyle:{color:'#ff9f0a'}},{name:'Security / Compliance',type:'bar',stack:'inc',barWidth:18,data:[1,2,1,2,1,1,2,1,1,2,1,1],itemStyle:{color:'#ff3b30',borderRadius:[4,4,0,0]}}]});
+
+var bwChart = echarts.init(document.getElementById('bandwidthChart'),null,{renderer:'svg'});
+bwChart.setOption({tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},grid:{left:160,right:20,top:10,bottom:10},xAxis:{type:'value',max:55,axisLabel:{formatter:'${value}M',fontSize:10,color:'#86868b'},splitLine:{lineStyle:{color:'#f0f0f2'}},axisLine:{show:false}},yAxis:{type:'category',data:['End User Computing','Security Ops','Network & Connectivity','S/4HANA Ops','Azure Cloud','TCS Outsourcing'].reverse(),axisLabel:{fontSize:11,color:'#333'},axisLine:{lineStyle:{color:'#e8e8ed'}}},series:[{type:'bar',barWidth:18,data:[{value:14,itemStyle:{color:'#d2d2d7',borderRadius:[0,4,4,0]}},{value:18,itemStyle:{color:'#0072CE',borderRadius:[0,4,4,0]}},{value:22,itemStyle:{color:'#0072CE',borderRadius:[0,4,4,0]}},{value:28,itemStyle:{color:'#004B87',borderRadius:[0,4,4,0]}},{value:41,itemStyle:{color:'#34c759',borderRadius:[0,4,4,0]}},{value:52,itemStyle:{color:'#34c759',borderRadius:[0,4,4,0]}}],label:{show:true,position:'right',formatter:'${c}M',fontSize:11,fontWeight:600,color:'#1d1d1f'}}]});
+
+var secRadar = echarts.init(document.getElementById('securityRadar'),null,{renderer:'svg'});
+secRadar.setOption({tooltip:{},radar:{indicator:[{name:'Infrastructure\nReliability',max:10},{name:'Vendor\nManagement',max:10},{name:'Automation\n& AIOps',max:10},{name:'Knowledge\nManagement',max:10},{name:'Cybersecurity\nOps',max:10},{name:'Cloud Cost\nOptimization',max:10}],shape:'circle',splitArea:{areaStyle:{color:['rgba(0,75,135,0.02)','rgba(0,75,135,0.04)']}},axisLine:{lineStyle:{color:'#d2d2d7'}},splitLine:{lineStyle:{color:'#e8e8ed'}}},series:[{type:'radar',data:[{value:[9,8,6,3,8,7],name:'Current',areaStyle:{color:'rgba(0,75,135,0.12)'},lineStyle:{color:'#004B87',width:2},itemStyle:{color:'#004B87'}},{value:[10,10,10,10,10,10],name:'ADM TechOps Target',lineStyle:{color:'#d2d2d7',width:1,type:'dashed'},itemStyle:{color:'#d2d2d7'},areaStyle:{opacity:0}}]}]});
+
+var revChart = echarts.init(document.getElementById('revenueChart'),null,{renderer:'svg'});
+revChart.setOption({tooltip:{trigger:'axis',formatter:function(p){return p[0].name+': '+p[0].value+'%'}},grid:{left:56,right:16,top:16,bottom:36},xAxis:{type:'category',data:["Q1'24","Q2'24","Q3'24","Q4'24","Q1'25","Q2'25","Q3'25","Q4'25","Q1'26"],axisLabel:{fontSize:10,color:'#86868b'},axisLine:{lineStyle:{color:'#e8e8ed'}}},yAxis:{type:'value',min:99.5,max:100,axisLabel:{formatter:'{value}%',fontSize:10,color:'#86868b'},splitLine:{lineStyle:{color:'#f0f0f2'}},axisLine:{show:false}},series:[{type:'line',smooth:true,lineStyle:{color:'#004B87',width:2.5},areaStyle:{color:'rgba(0,75,135,0.08)'},itemStyle:{color:'#004B87'},symbolSize:5,data:[99.71,99.78,99.82,99.85,99.88,99.89,99.91,99.93,99.94],markLine:{data:[{yAxis:99.95,name:'SLA Target'}],lineStyle:{color:'#ff9f0a',type:'dashed'},label:{formatter:'SLA 99.95%',color:'#ff9f0a',fontSize:10}}}]});
+
+var deflChart = echarts.init(document.getElementById('deflectionChart'),null,{renderer:'svg'});
+deflChart.setOption({tooltip:{trigger:'axis',formatter:function(p){return p[0].name+': '+p[0].value+'% deflected'}},grid:{left:50,right:16,top:16,bottom:36},xAxis:{type:'category',data:["Q3'24","Q4'24","Q1'25","Q2'25","Q3'25","Q4'25","Q1'26","Q2'26 YTD"],axisLabel:{fontSize:10,color:'#86868b'},axisLine:{lineStyle:{color:'#e8e8ed'}}},yAxis:{type:'value',min:0,max:60,axisLabel:{formatter:'{value}%',fontSize:10,color:'#86868b'},splitLine:{lineStyle:{color:'#f0f0f2'}},axisLine:{show:false}},series:[{type:'bar',barWidth:28,data:[{value:12,itemStyle:{color:'#d2d2d7',borderRadius:[4,4,0,0]}},{value:18,itemStyle:{color:'#d2d2d7',borderRadius:[4,4,0,0]}},{value:24,itemStyle:{color:'#d2d2d7',borderRadius:[4,4,0,0]}},{value:30,itemStyle:{color:'#d2d2d7',borderRadius:[4,4,0,0]}},{value:36,itemStyle:{color:'#d2d2d7',borderRadius:[4,4,0,0]}},{value:44,itemStyle:{color:'#d2d2d7',borderRadius:[4,4,0,0]}},{value:50,itemStyle:{color:'#d2d2d7',borderRadius:[4,4,0,0]}},{value:54,itemStyle:{color:'#004B87',borderRadius:[4,4,0,0]}}],markLine:{data:[{yAxis:40,name:'Q2 Target'}],lineStyle:{color:'#ff9f0a',type:'dashed'},label:{formatter:'Target 40%',color:'#ff9f0a',fontSize:10}}}]});
+
+var threatChart = echarts.init(document.getElementById('threatChart'),null,{renderer:'svg'});
+threatChart.setOption({tooltip:{trigger:'axis'},legend:{bottom:0,textStyle:{fontSize:10,color:'#86868b'},itemWidth:12,itemHeight:8},grid:{left:50,right:16,top:16,bottom:40},xAxis:{type:'category',data:['W1 Feb','W2 Feb','W3 Feb','W4 Feb','W1 Mar','W2 Mar','W3 Mar','W4 Mar','W1 Apr','W2 Apr','W3 Apr','W4 Apr'],axisLabel:{fontSize:9,color:'#86868b'},axisLine:{lineStyle:{color:'#e8e8ed'}}},yAxis:{type:'value',axisLabel:{fontSize:10,color:'#86868b'},splitLine:{lineStyle:{color:'#f0f0f2'}},axisLine:{show:false}},series:[{name:'P2/P3 Incidents',type:'bar',stack:'total',barWidth:18,data:[18,21,19,20,18,17,16,15,14,14,13,12],itemStyle:{color:'#004B87'}},{name:'P1 Critical',type:'bar',stack:'total',barWidth:18,data:[2,3,2,2,2,2,1,2,1,1,1,1],itemStyle:{color:'#ff3b30',borderRadius:[4,4,0,0]}},{name:'Security Flags',type:'bar',stack:'total',barWidth:18,data:[1,2,1,2,1,1,2,1,1,2,1,1],itemStyle:{color:'#ff9f0a',borderRadius:[4,4,0,0]}}]});
+
+var cloudCostChart = echarts.init(document.getElementById('cloudCostChart'),null,{renderer:'svg'});
+cloudCostChart.setOption({tooltip:{trigger:'axis',axisPointer:{type:'cross'},formatter:function(p){var total=p.reduce(function(a,b){return a+b.value},0);return p[0].name+'<br>'+p.map(function(s){return s.marker+s.seriesName+': $'+s.value+'M'}).join('<br>')+'<br><b>Total: $'+total+'M</b>';}},legend:{bottom:0,textStyle:{fontSize:10,color:'#86868b'},itemWidth:12,itemHeight:8},grid:{left:50,right:16,top:16,bottom:40},xAxis:{type:'category',data:["Q1'24","Q2'24","Q3'24","Q4'24","Q1'25","Q2'25","Q3'25","Q4'25","Q1'26"],axisLabel:{fontSize:10,color:'#86868b'},axisLine:{lineStyle:{color:'#e8e8ed'}}},yAxis:{type:'value',axisLabel:{formatter:'${value}M',fontSize:10,color:'#86868b'},splitLine:{lineStyle:{color:'#f0f0f2'}},axisLine:{show:false}},series:[{name:'Compute',type:'line',stack:'azure',smooth:true,data:[18,19,20,21,22,22,23,23,22],areaStyle:{color:'rgba(0,75,135,0.55)'},lineStyle:{color:'#004B87',width:1.5},itemStyle:{color:'#004B87'},symbolSize:3},{name:'Storage',type:'line',stack:'azure',smooth:true,data:[6,6,7,7,7,8,8,8,8],areaStyle:{color:'rgba(0,114,206,0.5)'},lineStyle:{color:'#0072CE',width:1.5},itemStyle:{color:'#0072CE'},symbolSize:3},{name:'Networking',type:'line',stack:'azure',smooth:true,data:[4,4,4,5,5,5,5,5,5],areaStyle:{color:'rgba(88,86,214,0.45)'},lineStyle:{color:'#5856d6',width:1.5},itemStyle:{color:'#5856d6'},symbolSize:3},{name:'AI / ML Services',type:'line',stack:'azure',smooth:true,data:[1,1,2,2,3,4,5,6,6],areaStyle:{color:'rgba(52,199,89,0.4)'},lineStyle:{color:'#34c759',width:1.5},itemStyle:{color:'#34c759'},symbolSize:3}]});
+
+var budgetActualChart = echarts.init(document.getElementById('budgetActualChart'),null,{renderer:'svg'});
+budgetActualChart.setOption({tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:function(p){return p[0].name+'<br>'+p.map(function(s){return s.marker+s.seriesName+': $'+s.value+'M'}).join('<br>');}},legend:{bottom:0,textStyle:{fontSize:10,color:'#86868b'},itemWidth:12,itemHeight:8},grid:{left:50,right:16,top:16,bottom:40},xAxis:{type:'category',data:["Q1'26","Q2'26 YTD","Q3'26 Plan","Q4'26 Plan"],axisLabel:{fontSize:11,color:'#333'},axisLine:{lineStyle:{color:'#e8e8ed'}}},yAxis:{type:'value',min:30,max:55,axisLabel:{formatter:'${value}M',fontSize:10,color:'#86868b'},splitLine:{lineStyle:{color:'#f0f0f2'}},axisLine:{show:false}},series:[{name:'Budget',type:'bar',barWidth:20,barGap:'20%',data:[{value:45,itemStyle:{color:'#d2d2d7',borderRadius:[4,4,0,0]}},{value:43,itemStyle:{color:'#d2d2d7',borderRadius:[4,4,0,0]}},{value:41,itemStyle:{color:'#d2d2d7',borderRadius:[4,4,0,0]}},{value:39,itemStyle:{color:'#d2d2d7',borderRadius:[4,4,0,0]}}],label:{show:true,position:'top',formatter:'${c}M',fontSize:10,color:'#86868b'}},{name:'Actual / Forecast',type:'bar',barWidth:20,data:[{value:43,itemStyle:{color:'#34c759',borderRadius:[4,4,0,0]}},{value:41,itemStyle:{color:'#004B87',borderRadius:[4,4,0,0]}},{value:40,itemStyle:{color:'#0072CE',borderRadius:[4,4,0,0]}},{value:37,itemStyle:{color:'#0072CE',borderRadius:[4,4,0,0]}}],label:{show:true,position:'top',formatter:'${c}M',fontSize:10,fontWeight:600,color:'#1d1d1f'}}]});
+
+window.addEventListener('resize',function(){latChart.resize();bwChart.resize();secRadar.resize();revChart.resize();deflChart.resize();threatChart.resize();cloudCostChart.resize();budgetActualChart.resize();});
+</script>
+<script>
+function prepareChartsForPrint(){document.querySelectorAll('[_echarts_instance_]').forEach(function(el){var chart=echarts.getInstanceByDom(el);if(!chart)return;var img=new Image();img.src=chart.getDataURL({type:'png',pixelRatio:2});img.className='print-chart-img';img.style.cssText='width:100%;height:100%;object-fit:contain;position:absolute;top:0;left:0;z-index:10;';el.dataset.prevPosition=el.style.position;el.style.position='relative';el.appendChild(img);});}
+function restoreChartsAfterPrint(){document.querySelectorAll('[_echarts_instance_]').forEach(function(el){var img=el.querySelector('.print-chart-img');if(!img)return;img.remove();el.style.position=el.dataset.prevPosition||'';delete el.dataset.prevPosition;});}
+window.addEventListener('beforeprint',prepareChartsForPrint);
+window.addEventListener('afterprint',restoreChartsAfterPrint);
+</script>
+</body>
+</html>
